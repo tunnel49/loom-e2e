@@ -27,3 +27,15 @@ def test_health():
             assert json.load(resp) == {"status": "ok"}
     finally:
         server.shutdown()
+
+
+def test_version():
+    server = make_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/version") as resp:
+            assert resp.status == 200
+            assert json.load(resp) == {"version": "0.1.0"}
+    finally:
+        server.shutdown()
