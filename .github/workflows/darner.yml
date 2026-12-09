@@ -12,4 +12,7 @@ permissions:
 jobs:
   darner:
     uses: tunnel49/loom/.github/workflows/darner.yml@claude/project-thread-iktja2
+    # e2e snag test: 0 attempts allowed, so the first reed failure marks weft:snagged
+    with:
+      max_attempts: 0
     secrets: inherit
