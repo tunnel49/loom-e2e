@@ -83,3 +83,10 @@ def test_uptime():
     assert ctype.startswith("text/plain")
     assert body.isdigit()
     assert 0 <= int(body) < 10
+
+
+def test_ping():
+    status, ctype, body = _get_text("/ping")
+    assert status == 200
+    assert ctype.startswith("text/plain")
+    assert body == "pong"

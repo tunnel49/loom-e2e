@@ -18,6 +18,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_text(200, datetime.now(timezone.utc).isoformat())
         elif url.path == "/uptime":
             self._send_text(200, str(int(time.monotonic() - _START)))
+        elif url.path == "/ping":
+            self._send_text(200, "pong")
         elif self.path == "/":
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":
