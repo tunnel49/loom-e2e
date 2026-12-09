@@ -1,4 +1,4 @@
-name: reed
+name: ci
 on:
   pull_request:
   push:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  reed:
+  ci:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

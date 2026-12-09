@@ -1,4 +1,4 @@
-name: needle
+name: "Agent · Answer @claude"
 on:
   issue_comment:
     types: [created]
@@ -13,6 +13,6 @@ permissions:
   actions: read
   id-token: write
 jobs:
-  needle:
-    uses: tunnel49/loom/.github/workflows/needle.yml@main
+  chat:
+    uses: tunnel49/loom/.github/workflows/chat.yml@main
     secrets: inherit
