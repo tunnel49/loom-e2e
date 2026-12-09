@@ -15,3 +15,15 @@ def test_root():
             assert json.load(resp) == {"hello": "loom"}
     finally:
         server.shutdown()
+
+
+def test_health():
+    server = make_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health") as resp:
+            assert resp.status == 200
+            assert json.load(resp) == {"status": "ok"}
+    finally:
+        server.shutdown()
