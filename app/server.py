@@ -22,6 +22,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":
             self._send(200, {"status": "ok"})
+        elif self.path == "/ping":
+            self._send_text(200, "pong")
         elif self.path == "/version":
             self._send(200, {"version": "0.1.0"})
         else:
