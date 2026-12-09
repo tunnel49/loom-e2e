@@ -66,6 +66,13 @@ def test_echo_missing_msg():
     assert body == ""
 
 
+def test_ping():
+    status, ctype, body = _get_text("/ping")
+    assert status == 200
+    assert ctype.startswith("text/plain")
+    assert body == "pong"
+
+
 def test_time():
     from datetime import datetime, timedelta, timezone
 
