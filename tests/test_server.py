@@ -90,3 +90,26 @@ def test_ping():
     assert status == 200
     assert ctype.startswith("text/plain")
     assert body == "pong"
+
+
+def test_double():
+    status, ctype, body = _get_text("/double?n=21")
+    assert status == 200
+    assert ctype.startswith("text/plain")
+    assert body == "42"
+
+
+def test_double_negative():
+    assert _get_text("/double?n=-3")[2] == "-6"
+
+
+def test_double_invalid():
+    import urllib.error
+
+    for path in ("/double", "/double?n=abc", "/double?n=1.5", "/double?n="):
+        try:
+            _get_text(path)
+        except urllib.error.HTTPError as e:
+            assert e.code == 400
+        else:
+            raise AssertionError(f"{path} should return 400")
