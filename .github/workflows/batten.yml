@@ -14,5 +14,4 @@ permissions:
   checks: read
 jobs:
   batten:
-    # Points at the branch under test; switch to @main once merged.
-    uses: tunnel49/loom/.github/workflows/batten.yml@claude/project-thread-cq1w1r
+    uses: tunnel49/loom/.github/workflows/batten.yml@main
