@@ -1,0 +1,14 @@
+name: shuttle
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+jobs:
+  shuttle:
+    # Points at the branch under test; switch to @main once merged.
+    uses: tunnel49/loom/.github/workflows/shuttle.yml@claude/project-thread-ld7k09
+    secrets: inherit

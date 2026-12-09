@@ -1,0 +1,17 @@
+import json
+import threading
+import urllib.request
+
+from app.server import make_server
+
+
+def test_root():
+    server = make_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as resp:
+            assert resp.status == 200
+            assert json.load(resp) == {"hello": "loom"}
+    finally:
+        server.shutdown()
