@@ -11,5 +11,5 @@ permissions:
   id-token: write
 jobs:
   darner:
-    uses: tunnel49/loom/.github/workflows/darner.yml@main
+    uses: tunnel49/loom/.github/workflows/darner.yml@claude/project-thread-iktja2
     secrets: inherit
