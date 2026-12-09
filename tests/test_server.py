@@ -64,3 +64,14 @@ def test_echo_missing_msg():
     assert status == 200
     assert ctype.startswith("text/plain")
     assert body == ""
+
+
+def test_time():
+    from datetime import datetime, timedelta, timezone
+
+    status, ctype, body = _get_text("/time")
+    assert status == 200
+    assert ctype.startswith("text/plain")
+    parsed = datetime.fromisoformat(body)
+    assert parsed.utcoffset() == timedelta(0)
+    assert abs(datetime.now(timezone.utc) - parsed) < timedelta(seconds=10)
