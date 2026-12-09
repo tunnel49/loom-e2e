@@ -9,6 +9,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":
             self._send(200, {"status": "ok"})
+        elif self.path == "/version":
+            self._send(200, {"version": "0.1.0"})
         else:
             self._send(404, {"error": "not found"})
 
