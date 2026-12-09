@@ -1,11 +1,16 @@
 """Tiny stdlib HTTP server used to test Loom end to end."""
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/":
+        url = urlsplit(self.path)
+        if url.path == "/echo":
+            msg = parse_qs(url.query).get("msg", [""])[0]
+            self._send_text(200, msg)
+        elif self.path == "/":
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":
             self._send(200, {"status": "ok"})
@@ -18,6 +23,14 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_text(self, status, text):
+        data = text.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
