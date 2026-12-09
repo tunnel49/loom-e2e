@@ -7,6 +7,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self._send(200, {"hello": "loom"})
+        elif self.path == "/health":
+            self._send(200, {"status": "ok"})
         else:
             self._send(404, {"error": "not found"})
 
