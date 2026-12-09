@@ -1,7 +1,7 @@
-name: darner
+name: "Agent · Fix failed CI"
 on:
   workflow_run:
-    workflows: [reed]
+    workflows: [ci]
     types: [completed]
 permissions:
   contents: write
@@ -10,6 +10,6 @@ permissions:
   actions: read
   id-token: write
 jobs:
-  darner:
-    uses: tunnel49/loom/.github/workflows/darner.yml@main
+  fix:
+    uses: tunnel49/loom/.github/workflows/fix.yml@main
     secrets: inherit

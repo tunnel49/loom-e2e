@@ -1,9 +1,9 @@
-name: batten
+name: "Agent · Merge approved PR"
 on:
   pull_request_review:
     types: [submitted]
   workflow_run:
-    workflows: [reed]
+    workflows: [ci]
     types: [completed]
   pull_request:
     types: [closed]
@@ -13,5 +13,5 @@ permissions:
   issues: write
   checks: read
 jobs:
-  batten:
-    uses: tunnel49/loom/.github/workflows/batten.yml@main
+  merge:
+    uses: tunnel49/loom/.github/workflows/merge.yml@main

@@ -1,4 +1,4 @@
-name: shuttle
+name: "Agent · Implement queued issue"
 on:
   issues:
     types: [labeled]
@@ -8,6 +8,6 @@ permissions:
   pull-requests: write
   id-token: write
 jobs:
-  shuttle:
-    uses: tunnel49/loom/.github/workflows/shuttle.yml@main
+  implement:
+    uses: tunnel49/loom/.github/workflows/implement.yml@main
     secrets: inherit
