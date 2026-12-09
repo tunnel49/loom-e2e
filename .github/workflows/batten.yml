@@ -1,0 +1,18 @@
+name: batten
+on:
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: [reed]
+    types: [completed]
+  pull_request:
+    types: [closed]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+jobs:
+  batten:
+    # Points at the branch under test; switch to @main once merged.
+    uses: tunnel49/loom/.github/workflows/batten.yml@claude/project-thread-cq1w1r
