@@ -1,8 +1,11 @@
 """Tiny stdlib HTTP server used to test Loom end to end."""
 import json
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
+
+_START = time.monotonic()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -13,6 +16,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_text(200, msg)
         elif url.path == "/time":
             self._send_text(200, datetime.now(timezone.utc).isoformat())
+        elif url.path == "/uptime":
+            self._send_text(200, str(int(time.monotonic() - _START)))
         elif self.path == "/":
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":

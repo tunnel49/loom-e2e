@@ -75,3 +75,11 @@ def test_time():
     parsed = datetime.fromisoformat(body)
     assert parsed.utcoffset() == timedelta(0)
     assert abs(datetime.now(timezone.utc) - parsed) < timedelta(seconds=10)
+
+
+def test_uptime():
+    status, ctype, body = _get_text("/uptime")
+    assert status == 200
+    assert ctype.startswith("text/plain")
+    assert body.isdigit()
+    assert 0 <= int(body) < 10
