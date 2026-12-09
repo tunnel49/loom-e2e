@@ -20,6 +20,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send_text(200, str(int(time.monotonic() - _START)))
         elif url.path == "/ping":
             self._send_text(200, "pong")
+        elif url.path == "/reverse":
+            qs = parse_qs(url.query)
+            if "text" not in qs:
+                self._send(400, {"error": "missing text"})
+            else:
+                self._send(200, {"reversed": qs["text"][0][::-1]})
         elif self.path == "/":
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":

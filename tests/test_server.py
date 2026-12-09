@@ -90,3 +90,20 @@ def test_ping():
     assert status == 200
     assert ctype.startswith("text/plain")
     assert body == "pong"
+
+
+def test_reverse():
+    status, ctype, body = _get_text("/reverse?text=abc")
+    assert status == 200
+    assert ctype.startswith("application/json")
+    assert json.loads(body) == {"reversed": "cba"}
+
+
+def test_reverse_missing_text():
+    import urllib.error
+
+    try:
+        _get_text("/reverse")
+        assert False, "expected 400"
+    except urllib.error.HTTPError as e:
+        assert e.code == 400
