@@ -10,7 +10,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/health":
             self._send(200, {"status": "ok"})
         elif self.path == "/ping":
-            self._send(200, {"pong": True})
+            self._send(200, {"pong": False})
         elif self.path == "/version":
             self._send(200, {"version": "0.1.0"})
         else:
