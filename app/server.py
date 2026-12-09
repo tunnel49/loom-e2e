@@ -20,6 +20,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_text(200, str(int(time.monotonic() - _START)))
         elif url.path == "/ping":
             self._send_text(200, "pong")
+        elif url.path == "/double":
+            try:
+                n = int(parse_qs(url.query)["n"][0])
+            except (KeyError, ValueError):
+                self._send_text(400, "n must be an integer")
+            else:
+                self._send_text(200, str(2 * n))
         elif self.path == "/":
             self._send(200, {"hello": "loom"})
         elif self.path == "/health":
