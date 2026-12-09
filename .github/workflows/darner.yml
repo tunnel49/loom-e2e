@@ -11,6 +11,5 @@ permissions:
   id-token: write
 jobs:
   darner:
-    # TODO: back to @main once tunnel49/loom's darner PR merges
-    uses: tunnel49/loom/.github/workflows/darner.yml@claude/project-thread-iktja2
+    uses: tunnel49/loom/.github/workflows/darner.yml@main
     secrets: inherit
