@@ -83,3 +83,19 @@ def test_uptime():
     assert ctype.startswith("text/plain")
     assert body.isdigit()
     assert 0 <= int(body) < 10
+
+
+def test_status():
+    server = make_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/status") as resp:
+            assert resp.status == 200
+            assert resp.headers["Content-Type"] == "application/json"
+            body = json.load(resp)
+    finally:
+        server.shutdown()
+    assert body["status"] == "ok"
+    assert isinstance(body["uptime"], int)
+    assert 0 <= body["uptime"] < 10
