@@ -1,0 +1,16 @@
+name: darner
+on:
+  workflow_run:
+    workflows: [reed]
+    types: [completed]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: read
+  id-token: write
+jobs:
+  darner:
+    # TODO: back to @main once tunnel49/loom's darner PR merges
+    uses: tunnel49/loom/.github/workflows/darner.yml@claude/project-thread-iktja2
+    secrets: inherit
