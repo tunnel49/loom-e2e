@@ -14,5 +14,5 @@ permissions:
   id-token: write
 jobs:
   needle:
-    uses: tunnel49/loom/.github/workflows/needle.yml@claude/project-thread-k6essy
+    uses: tunnel49/loom/.github/workflows/needle.yml@main
     secrets: inherit
