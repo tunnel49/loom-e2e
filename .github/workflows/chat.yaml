@@ -14,5 +14,5 @@ permissions:
   id-token: write
 jobs:
   chat:
-    uses: tunnel49/loom/.github/workflows/chat.yml@main
+    uses: tunnel49/loom/.github/workflows/chat.yaml@main
     secrets: inherit
