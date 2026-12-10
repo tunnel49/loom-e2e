@@ -1,14 +1,14 @@
 # schedule-probe — does GitHub run scheduled workflows in this org at all? (tunnel49/loom#133)
 #
 # loom's intake sweep has never had a `schedule` run. This is the smallest scheduled workflow:
-# every 5 minutes, off the hour, one echo, no environment, no `if:`, no concurrency. If it runs,
+# every 5 minutes (minutes written out, no range or step), off the hour, one echo, no environment, no `if:`, no concurrency. If it runs,
 # the problem is something about loom; if it doesn't, it's org- or account-wide (GitHub's side).
 # Delete this file once that's known.
 name: "Check · Schedule probe"
 
 on:
   schedule:
-    - cron: "3-58/5 * * * *"
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch:
 
 permissions:
