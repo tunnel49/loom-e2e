@@ -14,4 +14,4 @@ permissions:
   checks: read
 jobs:
   merge:
-    uses: tunnel49/loom/.github/workflows/merge.yml@main
+    uses: tunnel49/loom/.github/workflows/merge.yaml@main

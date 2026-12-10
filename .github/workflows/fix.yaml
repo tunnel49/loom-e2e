@@ -11,5 +11,5 @@ permissions:
   id-token: write
 jobs:
   fix:
-    uses: tunnel49/loom/.github/workflows/fix.yml@main
+    uses: tunnel49/loom/.github/workflows/fix.yaml@main
     secrets: inherit

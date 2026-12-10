@@ -9,5 +9,5 @@ permissions:
   id-token: write
 jobs:
   implement:
-    uses: tunnel49/loom/.github/workflows/implement.yml@main
+    uses: tunnel49/loom/.github/workflows/implement.yaml@main
     secrets: inherit
