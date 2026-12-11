@@ -3,12 +3,13 @@
 # loom's intake sweep has never had a `schedule` run. This is the smallest scheduled workflow:
 # every 5 minutes (minutes written out, no range or step), off the hour, one echo, no environment, no `if:`, no concurrency. If it runs,
 # the problem is something about loom; if it doesn't, it's org- or account-wide (GitHub's side).
+# This cron was committed by tunnel49-loom-repo-setup[bot], not the owner (loom-e2e#29).
 # Delete this file once that's known.
 name: "Check · Schedule probe"
 
 on:
   schedule:
-    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
+    - cron: "4,9,14,19,24,29,34,39,44,49,54,59 * * * *"
   workflow_dispatch:
 
 permissions:
