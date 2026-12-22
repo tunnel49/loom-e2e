@@ -1,0 +1,20 @@
+schema: spec-driven
+
+# Constraints an agent can't infer from the code. Behaviour itself belongs in openspec/specs/.
+context: |
+  loom-e2e is the small repo Loom's agents are tested on. Its app is `tally`, a Go command using
+  only the standard library, so its tests need nothing downloaded.
+  Work is spec-first: no behaviour without a spec scenario. Every behaviour test names the spec
+  scenario it covers and calls the code's API in-process, never a built binary.
+  Everything here is public, Actions logs included: no secrets or private data.
+
+rules:
+  proposal:
+    - Keep the change small - one intent, said in a sentence, shipped and archived by one PR
+  specs:
+    - Every requirement has at least one scenario, written as steps a test can check
+    - Describe outcomes seen from outside (input, output, exit code), not code structure
+  design:
+    - Write design.md only for a real choice the specs leave open
+  tasks:
+    - tasks.md is the test list, taken from the spec scenarios - one line per behaviour to show
