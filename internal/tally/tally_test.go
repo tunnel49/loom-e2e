@@ -1,9 +1,11 @@
 package tally_test
 
 import (
+	"errors"
 	"io"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/tunnel49/loom-e2e/internal/tally"
 )
@@ -59,5 +61,14 @@ func TestAnArgumentIsGiven(t *testing.T) {
 	got := run(strings.NewReader("warp\n"), "--loud")
 	if got.stdout != "" || !strings.Contains(got.stderr, "--loud") || got.code != 2 {
 		t.Errorf("tally --loud: got %+v, want no counts, --loud on standard error and code 2", got)
+	}
+}
+
+// Scenario: The input can't be read
+func TestInputCannotBeRead(t *testing.T) {
+	broken := io.MultiReader(strings.NewReader("warp\n"), iotest.ErrReader(errors.New("disk on fire")))
+	got := run(broken)
+	if got.stdout != "" || !strings.Contains(got.stderr, "disk on fire") || got.code != 1 {
+		t.Errorf("tally with a broken input: got %+v, want no counts, the reason on standard error and code 1", got)
 	}
 }

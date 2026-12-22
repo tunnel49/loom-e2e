@@ -8,7 +8,7 @@
 - [x] 1.4 Scenario "Different counts"
 - [x] 1.5 Scenario "Equal counts"
 - [x] 1.6 Scenario "An argument is given"
-- [ ] 1.7 Scenario "The input can't be read"
+- [x] 1.7 Scenario "The input can't be read"
 - [ ] 1.8 Scenario "The output can't be written"
 
 ## 2. The repository

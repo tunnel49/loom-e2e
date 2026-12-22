@@ -16,7 +16,11 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: takes no arguments, got %s\n", strings.Join(args, " "))
 		return 2
 	}
-	input, _ := io.ReadAll(stdin)
+	input, err := io.ReadAll(stdin)
+	if err != nil {
+		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
+		return 1
+	}
 	fmt.Fprint(stdout, report(count(string(input))))
 	return 0
 }
