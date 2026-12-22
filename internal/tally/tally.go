@@ -4,6 +4,7 @@ package tally
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -19,6 +20,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		counts[line]++
 	}
+	slices.SortStableFunc(order, func(a, b string) int { return counts[b] - counts[a] })
 	for _, line := range order {
 		fmt.Fprintf(stdout, "%d %s\n", counts[line], line)
 	}

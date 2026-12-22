@@ -43,3 +43,8 @@ func TestRepeatedLinesAreCountedTogether(t *testing.T) {
 func TestLastLineHasNoLineEnding(t *testing.T) {
 	expect(t, "warp\nwarp", "2 warp\n")
 }
+
+// Scenario: Different counts
+func TestDifferentCounts(t *testing.T) {
+	expect(t, "reed\nweft\nweft\n", "2 weft\n1 reed\n")
+}
