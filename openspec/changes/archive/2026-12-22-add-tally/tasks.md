@@ -13,6 +13,6 @@
 
 ## 2. The repository
 
-- [ ] 2.1 No Python is left: `git grep -il python` finds only this change's own text
-- [ ] 2.2 `ci` runs the Go tests and validates the specs
-- [ ] 2.3 CLAUDE.md describes the Go app and how to change it
+- [x] 2.1 No Python is left: `git grep -il python` finds only this change's own text
+- [x] 2.2 `ci` runs the Go tests and validates the specs
+- [x] 2.3 CLAUDE.md describes the Go app and how to change it

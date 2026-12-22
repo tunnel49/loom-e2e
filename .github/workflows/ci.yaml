@@ -13,8 +13,19 @@ jobs:
       - uses: actions/checkout@v6
       # YAML files end in .yaml (tunnel49/loom docs/conventions.md).
       - uses: tunnel49/loom/.github/actions/yaml-ext@main
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          python-version: "3.12"
-      - run: pip install pytest
-      - run: pytest -q
+          go-version-file: go.mod
+          # No dependencies, so nothing to cache (and no go.sum to key a cache on).
+          cache: false
+      - name: Go tests
+        run: |
+          go vet ./...
+          go test ./...
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: OpenSpec specs and changes are valid
+        env:
+          OPENSPEC_TELEMETRY: "0"
+        run: npx -y @fission-ai/openspec@2.3.0 validate --all --strict --no-interactive
