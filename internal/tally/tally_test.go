@@ -72,3 +72,17 @@ func TestInputCannotBeRead(t *testing.T) {
 		t.Errorf("tally with a broken input: got %+v, want no counts, the reason on standard error and code 1", got)
 	}
 }
+
+// failingWriter is an output that can't be written to.
+type failingWriter struct{ err error }
+
+func (w failingWriter) Write([]byte) (int, error) { return 0, w.err }
+
+// Scenario: The output can't be written
+func TestOutputCannotBeWritten(t *testing.T) {
+	var stderr strings.Builder
+	code := tally.Main(nil, strings.NewReader("warp\n"), failingWriter{errors.New("no space left")}, &stderr)
+	if !strings.Contains(stderr.String(), "no space left") || code != 1 {
+		t.Errorf("tally with a broken output: got code %d and %q, want code 1 and the reason", code, stderr.String())
+	}
+}

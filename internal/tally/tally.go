@@ -21,7 +21,10 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	fmt.Fprint(stdout, report(count(string(input))))
+	if _, err := io.WriteString(stdout, report(count(string(input)))); err != nil {
+		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
+		return 1
+	}
 	return 0
 }
 
