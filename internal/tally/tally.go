@@ -13,13 +13,14 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	counts := map[string]int{}
 	var order []string
 	for line := range strings.Lines(string(input)) {
+		line = strings.TrimSuffix(line, "\n")
 		if counts[line] == 0 {
 			order = append(order, line)
 		}
 		counts[line]++
 	}
 	for _, line := range order {
-		fmt.Fprintf(stdout, "%d %s", counts[line], line)
+		fmt.Fprintf(stdout, "%d %s\n", counts[line], line)
 	}
 	return 0
 }

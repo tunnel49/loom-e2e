@@ -38,3 +38,8 @@ func TestEmptyInput(t *testing.T) {
 func TestRepeatedLinesAreCountedTogether(t *testing.T) {
 	expect(t, "warp\nweft\nwarp\n", "2 warp\n1 weft\n")
 }
+
+// Scenario: The last line has no line ending
+func TestLastLineHasNoLineEnding(t *testing.T) {
+	expect(t, "warp\nwarp", "2 warp\n")
+}
