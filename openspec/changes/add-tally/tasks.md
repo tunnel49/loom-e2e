@@ -3,7 +3,7 @@
 ## 1. Behaviour (one test per scenario, in this order; `go test ./...`)
 
 - [x] 1.1 Scenario "Empty input"
-- [ ] 1.2 Scenario "Repeated lines are counted together"
+- [x] 1.2 Scenario "Repeated lines are counted together"
 - [ ] 1.3 Scenario "The last line has no line ending"
 - [ ] 1.4 Scenario "Different counts"
 - [ ] 1.5 Scenario "Equal counts"

@@ -1,9 +1,25 @@
 // Package tally counts how often each line of an input occurs (spec tally).
 package tally
 
-import "io"
+import (
+	"fmt"
+	"io"
+	"strings"
+)
 
 // Main runs the command with its arguments and standard streams, and returns its exit code.
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	input, _ := io.ReadAll(stdin)
+	counts := map[string]int{}
+	var order []string
+	for line := range strings.Lines(string(input)) {
+		if counts[line] == 0 {
+			order = append(order, line)
+		}
+		counts[line]++
+	}
+	for _, line := range order {
+		fmt.Fprintf(stdout, "%d %s", counts[line], line)
+	}
 	return 0
 }

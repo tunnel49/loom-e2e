@@ -33,3 +33,8 @@ func expect(t *testing.T, input, want string) {
 func TestEmptyInput(t *testing.T) {
 	expect(t, "", "")
 }
+
+// Scenario: Repeated lines are counted together
+func TestRepeatedLinesAreCountedTogether(t *testing.T) {
+	expect(t, "warp\nweft\nwarp\n", "2 warp\n1 weft\n")
+}
