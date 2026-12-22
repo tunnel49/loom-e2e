@@ -12,6 +12,10 @@ import (
 
 // Main runs the command with its arguments and standard streams, and returns its exit code.
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) > 0 {
+		fmt.Fprintf(stderr, "tally: takes no arguments, got %s\n", strings.Join(args, " "))
+		return 2
+	}
 	input, _ := io.ReadAll(stdin)
 	fmt.Fprint(stdout, report(count(string(input))))
 	return 0

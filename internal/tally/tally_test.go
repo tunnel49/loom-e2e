@@ -53,3 +53,11 @@ func TestDifferentCounts(t *testing.T) {
 func TestEqualCounts(t *testing.T) {
 	expect(t, "weft\nreed\nwarp\n", "1 reed\n1 warp\n1 weft\n")
 }
+
+// Scenario: An argument is given
+func TestAnArgumentIsGiven(t *testing.T) {
+	got := run(strings.NewReader("warp\n"), "--loud")
+	if got.stdout != "" || !strings.Contains(got.stderr, "--loud") || got.code != 2 {
+		t.Errorf("tally --loud: got %+v, want no counts, --loud on standard error and code 2", got)
+	}
+}
