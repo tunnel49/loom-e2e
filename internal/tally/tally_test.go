@@ -1,0 +1,35 @@
+package tally_test
+
+import (
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/tunnel49/loom-e2e/internal/tally"
+)
+
+// result is what one run of tally left behind.
+type result struct {
+	stdout, stderr string
+	code           int
+}
+
+// run calls tally in-process, as the command does.
+func run(stdin io.Reader, args ...string) result {
+	var stdout, stderr strings.Builder
+	code := tally.Main(args, stdin, &stdout, &stderr)
+	return result{stdout.String(), stderr.String(), code}
+}
+
+// expect checks a run that succeeds: it prints want, and nothing on standard error.
+func expect(t *testing.T, input, want string) {
+	t.Helper()
+	if got := run(strings.NewReader(input)); got != (result{stdout: want}) {
+		t.Errorf("tally with input %q:\n got %+v\nwant %+v", input, got, result{stdout: want})
+	}
+}
+
+// Scenario: Empty input
+func TestEmptyInput(t *testing.T) {
+	expect(t, "", "")
+}

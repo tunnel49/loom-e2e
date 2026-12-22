@@ -74,8 +74,8 @@ byte order.
   ```
 
 ### Requirement: Fails with a message
-When `tally` can't do what was asked, it SHALL print no counts, say why on standard error and exit
-with a code other than `0`.
+When `tally` can't do what was asked, it SHALL say why on standard error and exit with a code
+other than `0`.
 
 #### Scenario: An argument is given
 - **WHEN** `tally` runs with the argument `--loud`
@@ -88,4 +88,10 @@ with a code other than `0`.
 - **WHEN** `tally` runs
 - **THEN** it prints no counts
 - **AND** standard error holds `disk on fire`
+- **AND** it exits with `1`
+
+#### Scenario: The output can't be written
+- **GIVEN** the input `warp` and an output that fails with `no space left`
+- **WHEN** `tally` runs
+- **THEN** standard error holds `no space left`
 - **AND** it exits with `1`
