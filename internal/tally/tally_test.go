@@ -48,3 +48,8 @@ func TestLastLineHasNoLineEnding(t *testing.T) {
 func TestDifferentCounts(t *testing.T) {
 	expect(t, "reed\nweft\nweft\n", "2 weft\n1 reed\n")
 }
+
+// Scenario: Equal counts
+func TestEqualCounts(t *testing.T) {
+	expect(t, "weft\nreed\nwarp\n", "1 reed\n1 warp\n1 weft\n")
+}

@@ -2,8 +2,10 @@
 package tally
 
 import (
+	"cmp"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -11,18 +13,27 @@ import (
 // Main runs the command with its arguments and standard streams, and returns its exit code.
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	input, _ := io.ReadAll(stdin)
-	counts := map[string]int{}
-	var order []string
-	for line := range strings.Lines(string(input)) {
-		line = strings.TrimSuffix(line, "\n")
-		if counts[line] == 0 {
-			order = append(order, line)
-		}
-		counts[line]++
-	}
-	slices.SortStableFunc(order, func(a, b string) int { return counts[b] - counts[a] })
-	for _, line := range order {
-		fmt.Fprintf(stdout, "%d %s\n", counts[line], line)
-	}
+	fmt.Fprint(stdout, report(count(string(input))))
 	return 0
+}
+
+// count returns how often each distinct line of text occurs.
+func count(text string) map[string]int {
+	counts := map[string]int{}
+	for line := range strings.Lines(text) {
+		counts[strings.TrimSuffix(line, "\n")]++
+	}
+	return counts
+}
+
+// report lists the counted lines, the most frequent first and equal counts in byte order.
+func report(counts map[string]int) string {
+	lines := slices.SortedFunc(maps.Keys(counts), func(a, b string) int {
+		return cmp.Or(cmp.Compare(counts[b], counts[a]), cmp.Compare(a, b))
+	})
+	var out strings.Builder
+	for _, line := range lines {
+		fmt.Fprintf(&out, "%d %s\n", counts[line], line)
+	}
+	return out.String()
 }
