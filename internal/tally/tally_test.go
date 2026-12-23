@@ -110,3 +110,19 @@ func TestOutputCannotBeWritten(t *testing.T) {
 		t.Errorf("tally with a broken output: got code %d and %q, want code 1 and the reason", code, stderr.String())
 	}
 }
+
+// Scenario: Lines that differ in case
+func TestLinesThatDifferInCase(t *testing.T) {
+	got := run(strings.NewReader("weft\nWarp\nwarp\nWARP\n"), "--ignore-case")
+	if want := (result{stdout: "3 Warp\n1 weft\n"}); got != want {
+		t.Errorf("tally --ignore-case:\n got %+v\nwant %+v", got, want)
+	}
+}
+
+// Scenario: Joined counts and `--min`
+func TestJoinedCountsAndMin(t *testing.T) {
+	got := run(strings.NewReader("Reed\nweft\nreed\n"), "--ignore-case", "--min", "2")
+	if want := (result{stdout: "2 Reed\n"}); got != want {
+		t.Errorf("tally --ignore-case --min 2:\n got %+v\nwant %+v", got, want)
+	}
+}

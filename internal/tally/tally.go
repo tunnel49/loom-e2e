@@ -16,6 +16,16 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	top := -1 // no limit
 	min := 0  // no lowest count
 	reverse := false
+	ignoreCase := false
+	var rest []string // the arguments besides --ignore-case
+	for _, a := range args {
+		if a == "--ignore-case" {
+			ignoreCase = true
+		} else {
+			rest = append(rest, a)
+		}
+	}
+	args = rest
 	if len(args) == 2 && args[0] == "--top" {
 		n, err := strconv.Atoi(args[1])
 		if err != nil || n < 0 {
@@ -33,7 +43,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	} else if len(args) == 1 && args[0] == "--reverse" {
 		reverse = true
 	} else if len(args) > 0 {
-		fmt.Fprintf(stderr, "tally: takes no arguments except --top N, --min N or --reverse, got %s\n", strings.Join(args, " "))
+		fmt.Fprintf(stderr, "tally: takes no arguments except --top N, --min N, --reverse or --ignore-case, got %s\n", strings.Join(args, " "))
 		return 2
 	}
 	input, err := io.ReadAll(stdin)
@@ -41,7 +51,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	if _, err := io.WriteString(stdout, report(count(string(input)), top, min, reverse)); err != nil {
+	if _, err := io.WriteString(stdout, report(count(string(input), ignoreCase), top, min, reverse)); err != nil {
 		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
 		return 1
 	}
@@ -49,10 +59,21 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 }
 
 // count returns how often each distinct line of text occurs.
-func count(text string) map[string]int {
+// With ignoreCase, lines that differ only in case are one line, named as it was spelt first.
+func count(text string, ignoreCase bool) map[string]int {
 	counts := map[string]int{}
+	first := map[string]string{} // folded line to its first spelling
 	for line := range strings.Lines(text) {
-		counts[strings.TrimSuffix(line, "\n")]++
+		line = strings.TrimSuffix(line, "\n")
+		if ignoreCase {
+			key := strings.ToLower(line)
+			if f, ok := first[key]; ok {
+				line = f
+			} else {
+				first[key] = line
+			}
+		}
+		counts[line]++
 	}
 	return counts
 }
