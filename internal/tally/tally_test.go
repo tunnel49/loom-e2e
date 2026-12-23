@@ -110,3 +110,11 @@ func TestOutputCannotBeWritten(t *testing.T) {
 		t.Errorf("tally with a broken output: got code %d and %q, want code 1 and the reason", code, stderr.String())
 	}
 }
+
+// Scenario: The version is printed
+func TestTheVersionIsPrinted(t *testing.T) {
+	got := run(iotest.ErrReader(errors.New("must not be read")), "--version")
+	if want := (result{stdout: "tally 0.1.0\n"}); got != want {
+		t.Errorf("tally --version:\n got %+v\nwant %+v", got, want)
+	}
+}

@@ -16,6 +16,14 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	top := -1 // no limit
 	min := 0  // no lowest count
 	reverse := false
+	if len(args) == 1 && args[0] == "--version" {
+		_, err := io.WriteString(stdout, "tally 0.1.0\n")
+		if err != nil {
+			fmt.Fprintf(stderr, "tally: writing the version: %v\n", err)
+			return 1
+		}
+		return 0
+	}
 	if len(args) == 2 && args[0] == "--top" {
 		n, err := strconv.Atoi(args[1])
 		if err != nil || n < 0 {
