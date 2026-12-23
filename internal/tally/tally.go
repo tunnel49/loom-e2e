@@ -15,30 +15,39 @@ import (
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	top := -1 // no limit
 	min := 0  // no lowest count
-	if len(args) == 2 && args[0] == "--top" {
-		n, err := strconv.Atoi(args[1])
-		if err != nil || n < 0 {
-			fmt.Fprintf(stderr, "tally: --top needs a non-negative number, got %s\n", args[1])
+	fold := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--ignore-case":
+			fold = true
+		case "--top", "--min":
+			name := args[i]
+			if i+1 >= len(args) {
+				fmt.Fprintf(stderr, "tally: %s needs a number\n", name)
+				return 2
+			}
+			i++
+			n, err := strconv.Atoi(args[i])
+			if err != nil || n < 0 {
+				fmt.Fprintf(stderr, "tally: %s needs a non-negative number, got %s\n", name, args[i])
+				return 2
+			}
+			if name == "--top" {
+				top = n
+			} else {
+				min = n
+			}
+		default:
+			fmt.Fprintf(stderr, "tally: takes no arguments except --top N, --min N or --ignore-case, got %s\n", strings.Join(args, " "))
 			return 2
 		}
-		top = n
-	} else if len(args) == 2 && args[0] == "--min" {
-		n, err := strconv.Atoi(args[1])
-		if err != nil || n < 0 {
-			fmt.Fprintf(stderr, "tally: --min needs a non-negative number, got %s\n", args[1])
-			return 2
-		}
-		min = n
-	} else if len(args) > 0 {
-		fmt.Fprintf(stderr, "tally: takes no arguments except --top N or --min N, got %s\n", strings.Join(args, " "))
-		return 2
 	}
 	input, err := io.ReadAll(stdin)
 	if err != nil {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	if _, err := io.WriteString(stdout, report(count(string(input)), top, min)); err != nil {
+	if _, err := io.WriteString(stdout, report(count(string(input), fold), top, min)); err != nil {
 		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
 		return 1
 	}
@@ -46,10 +55,21 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 }
 
 // count returns how often each distinct line of text occurs.
-func count(text string) map[string]int {
+// With fold, lines that differ only in case count as one, under the spelling that came first.
+func count(text string, fold bool) map[string]int {
 	counts := map[string]int{}
+	first := map[string]string{}
 	for line := range strings.Lines(text) {
-		counts[strings.TrimSuffix(line, "\n")]++
+		line = strings.TrimSuffix(line, "\n")
+		if fold {
+			key := strings.ToLower(line)
+			if f, ok := first[key]; ok {
+				line = f
+			} else {
+				first[key] = line
+			}
+		}
+		counts[line]++
 	}
 	return counts
 }
