@@ -1,12 +1,10 @@
-# loom-e2e
+@FACTORY.md
 
-Throwaway repo for testing Loom's agents. Its app is `tally`, a small Go command that counts how
-often each line of its input occurs: `printf 'warp\nweft\nwarp\n' | go run ./cmd/tally`.
+# Working on loom-e2e outside the factory
 
-- Go, standard library only, so the tests need nothing downloaded. Run them with `go test ./...`.
-- Behaviour is defined in `openspec/specs/tally/spec.md`. The spec is changed through an OpenSpec
-  change in `openspec/changes/`
+The lines above are all that the factory's own agents get. What follows is for everyone else.
+
+- The repo is throwaway.
+- The spec is changed through an OpenSpec change in `openspec/changes/`
   (`npx -y @fission-ai/openspec@2.3.0`; `validate --all --strict` runs in ci).
-- `cmd/tally` is thin; the logic is `internal/tally`. Its tests call `tally.Main` in-process, one
-  test per scenario, with the scenario's name in a comment above it.
 - PRs follow Loom's conventions: https://github.com/tunnel49/loom/blob/main/docs/conventions.md
