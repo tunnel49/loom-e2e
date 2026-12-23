@@ -7,13 +7,22 @@ import (
 	"io"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 )
 
 // Main runs the command with its arguments and standard streams, and returns its exit code.
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	if len(args) > 0 {
-		fmt.Fprintf(stderr, "tally: takes no arguments, got %s\n", strings.Join(args, " "))
+	top := -1 // no limit
+	if len(args) == 2 && args[0] == "--top" {
+		n, err := strconv.Atoi(args[1])
+		if err != nil || n < 0 {
+			fmt.Fprintf(stderr, "tally: --top needs a non-negative number, got %s\n", args[1])
+			return 2
+		}
+		top = n
+	} else if len(args) > 0 {
+		fmt.Fprintf(stderr, "tally: takes no arguments except --top N, got %s\n", strings.Join(args, " "))
 		return 2
 	}
 	input, err := io.ReadAll(stdin)
@@ -21,7 +30,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	if _, err := io.WriteString(stdout, report(count(string(input)))); err != nil {
+	if _, err := io.WriteString(stdout, report(count(string(input)), top)); err != nil {
 		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
 		return 1
 	}
@@ -38,10 +47,14 @@ func count(text string) map[string]int {
 }
 
 // report lists the counted lines, the most frequent first and equal counts in byte order.
-func report(counts map[string]int) string {
+// A top of zero or more limits the list to that many lines.
+func report(counts map[string]int, top int) string {
 	lines := slices.SortedFunc(maps.Keys(counts), func(a, b string) int {
 		return cmp.Or(cmp.Compare(counts[b], counts[a]), cmp.Compare(a, b))
 	})
+	if top >= 0 && top < len(lines) {
+		lines = lines[:top]
+	}
 	var out strings.Builder
 	for _, line := range lines {
 		fmt.Fprintf(&out, "%d %s\n", counts[line], line)

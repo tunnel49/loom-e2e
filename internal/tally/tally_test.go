@@ -56,6 +56,14 @@ func TestEqualCounts(t *testing.T) {
 	expect(t, "weft\nreed\nwarp\n", "1 reed\n1 warp\n1 weft\n")
 }
 
+// Scenario: Only the most frequent lines
+func TestOnlyTheMostFrequentLines(t *testing.T) {
+	got := run(strings.NewReader("reed\nweft\nwarp\nweft\nwarp\nwarp\n"), "--top", "2")
+	if want := (result{stdout: "3 warp\n2 weft\n"}); got != want {
+		t.Errorf("tally --top 2:\n got %+v\nwant %+v", got, want)
+	}
+}
+
 // Scenario: An argument is given
 func TestAnArgumentIsGiven(t *testing.T) {
 	got := run(strings.NewReader("warp\n"), "--loud")
