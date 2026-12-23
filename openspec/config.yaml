@@ -4,8 +4,8 @@ schema: spec-driven
 context: |
   loom-e2e is the small repo Loom's agents are tested on. Its app is `tally`, a Go command using
   only the standard library, so its tests need nothing downloaded.
-  Work is spec-first: no behaviour without a spec scenario. Every behaviour test names the spec
-  scenario it covers and calls the code's API in-process, never a built binary.
+  Every behaviour test names the spec scenario it covers and calls the code's API in-process, never
+  a built binary.
   Everything here is public, Actions logs included: no secrets or private data.
 
 rules:
