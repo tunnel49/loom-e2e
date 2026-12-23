@@ -1,0 +1,9 @@
+name: "Probe issue"
+run-name: ${{ fromJSON('{"s":"implement","r":"loom-e2e","i":"41"}').s && format('{0} {1}{2}', 'implement', 'loom-e2e', fromJSON('{"i":"41"}').i && format('#{0}', '41')) }}
+on: {push: {branches: [run-name-probe]}}
+permissions: {}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps: [{run: "true"}]

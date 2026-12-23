@@ -1,0 +1,9 @@
+name: "Probe branch"
+run-name: ${{ github.ref != 'refs/heads/main' && github.ref_name || '' }}
+on: {push: {branches: [run-name-probe]}}
+permissions: {}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps: [{run: "true"}]
