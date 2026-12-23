@@ -15,6 +15,7 @@ import (
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	top := -1 // no limit
 	min := 0  // no lowest count
+	reverse := false
 	if len(args) == 2 && args[0] == "--top" {
 		n, err := strconv.Atoi(args[1])
 		if err != nil || n < 0 {
@@ -29,8 +30,10 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return 2
 		}
 		min = n
+	} else if len(args) == 1 && args[0] == "--reverse" {
+		reverse = true
 	} else if len(args) > 0 {
-		fmt.Fprintf(stderr, "tally: takes no arguments except --top N or --min N, got %s\n", strings.Join(args, " "))
+		fmt.Fprintf(stderr, "tally: takes no arguments except --top N, --min N or --reverse, got %s\n", strings.Join(args, " "))
 		return 2
 	}
 	input, err := io.ReadAll(stdin)
@@ -38,7 +41,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	if _, err := io.WriteString(stdout, report(count(string(input)), top, min)); err != nil {
+	if _, err := io.WriteString(stdout, report(count(string(input)), top, min, reverse)); err != nil {
 		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
 		return 1
 	}
@@ -55,9 +58,13 @@ func count(text string) map[string]int {
 }
 
 // report lists the counted lines, the most frequent first and equal counts in byte order.
+// With reverse, the least frequent come first instead; equal counts stay in byte order.
 // A top of zero or more limits the list to that many lines; lines that occur fewer than min times are left out.
-func report(counts map[string]int, top, min int) string {
+func report(counts map[string]int, top, min int, reverse bool) string {
 	lines := slices.SortedFunc(maps.Keys(counts), func(a, b string) int {
+		if reverse {
+			return cmp.Or(cmp.Compare(counts[a], counts[b]), cmp.Compare(a, b))
+		}
 		return cmp.Or(cmp.Compare(counts[b], counts[a]), cmp.Compare(a, b))
 	})
 	lines = slices.DeleteFunc(lines, func(l string) bool { return counts[l] < min })

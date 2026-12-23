@@ -102,3 +102,11 @@ func TestOutputCannotBeWritten(t *testing.T) {
 		t.Errorf("tally with a broken output: got code %d and %q, want code 1 and the reason", code, stderr.String())
 	}
 }
+
+// Scenario: The rarest lines first
+func TestTheRarestLinesFirst(t *testing.T) {
+	got := run(strings.NewReader("reed\nweft\nwarp\nweft\nwarp\nwarp\n"), "--reverse")
+	if want := (result{stdout: "1 reed\n2 weft\n3 warp\n"}); got != want {
+		t.Errorf("tally --reverse:\n got %+v\nwant %+v", got, want)
+	}
+}
