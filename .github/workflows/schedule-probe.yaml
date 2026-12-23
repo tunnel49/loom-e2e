@@ -1,23 +1,17 @@
-# schedule-probe — does GitHub run scheduled workflows in this org at all? (tunnel49/loom#133)
-#
-# loom's intake sweep has never had a `schedule` run. This is the smallest scheduled workflow:
-# every 5 minutes (minutes written out, no range or step), off the hour, one echo, no environment, no `if:`, no concurrency. If it runs,
-# the problem is something about loom; if it doesn't, it's org- or account-wide (GitHub's side).
-# This cron was committed by tunnel49-loom-repo-setup[bot], not the owner (loom-e2e#29).
-# Delete this file once that's known.
+# Throwaway trial on a branch: which claims GitHub signs for a run, by who started it. Never merge.
 name: "Check · Schedule probe"
-
 on:
-  schedule:
-    - cron: "4,9,14,19,24,29,34,39,44,49,54,59 * * * *"
   workflow_dispatch:
-
 permissions:
-  contents: read
-
+  id-token: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: echo "scheduled run at $(date -u +%FT%TZ)"
+      - shell: bash
+        run: |
+          token=$(curl -sS --fail-with-body -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=nobody" | jq -r .value)
+          echo "::add-mask::$token"
+          jq -Rc 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - length % 4) % 4)) | @base64d | fromjson
+            | {event_name, actor, actor_id, run_attempt, workflow_ref, job_workflow_ref, ref} | map_values([., type])' <<<"$token"

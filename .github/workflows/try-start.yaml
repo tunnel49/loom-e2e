@@ -1,0 +1,15 @@
+# Throwaway trial on a branch: starts the probe with the job's own token. Never merge.
+name: "Trial · Start the probe"
+on:
+  push:
+    branches: [try-who-started-a-run]
+permissions:
+  actions: write
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/schedule-probe.yaml/dispatches" -f ref="$GITHUB_REF_NAME"
