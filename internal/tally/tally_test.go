@@ -64,6 +64,14 @@ func TestOnlyTheMostFrequentLines(t *testing.T) {
 	}
 }
 
+// Scenario: Only lines that occur often enough
+func TestOnlyLinesThatOccurOftenEnough(t *testing.T) {
+	got := run(strings.NewReader("reed\nweft\nwarp\nweft\nwarp\nwarp\n"), "--min", "2")
+	if want := (result{stdout: "3 warp\n2 weft\n"}); got != want {
+		t.Errorf("tally --min 2:\n got %+v\nwant %+v", got, want)
+	}
+}
+
 // Scenario: An argument is given
 func TestAnArgumentIsGiven(t *testing.T) {
 	got := run(strings.NewReader("warp\n"), "--loud")
