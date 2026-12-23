@@ -2,6 +2,7 @@
 package tally
 
 import (
+	"bufio"
 	"cmp"
 	"fmt"
 	"io"
@@ -36,25 +37,26 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "tally: takes no arguments except --top N, --min N or --reverse, got %s\n", strings.Join(args, " "))
 		return 2
 	}
-	input, err := io.ReadAll(stdin)
+	counts, err := count(stdin)
 	if err != nil {
 		fmt.Fprintf(stderr, "tally: reading the input: %v\n", err)
 		return 1
 	}
-	if _, err := io.WriteString(stdout, report(count(string(input)), top, min, reverse)); err != nil {
+	if _, err := io.WriteString(stdout, report(counts, top, min, reverse)); err != nil {
 		fmt.Fprintf(stderr, "tally: writing the counts: %v\n", err)
 		return 1
 	}
 	return 0
 }
 
-// count returns how often each distinct line of text occurs.
-func count(text string) map[string]int {
+// count reads the input line by line and returns how often each distinct line occurs.
+func count(r io.Reader) (map[string]int, error) {
 	counts := map[string]int{}
-	for line := range strings.Lines(text) {
-		counts[strings.TrimSuffix(line, "\n")]++
+	sc := bufio.NewScanner(r)
+	for sc.Scan() {
+		counts[sc.Text()]++
 	}
-	return counts
+	return counts, sc.Err()
 }
 
 // report lists the counted lines, the most frequent first and equal counts in byte order.

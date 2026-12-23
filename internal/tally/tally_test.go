@@ -110,3 +110,8 @@ func TestOutputCannotBeWritten(t *testing.T) {
 		t.Errorf("tally with a broken output: got code %d and %q, want code 1 and the reason", code, stderr.String())
 	}
 }
+
+// Scenario: Lines are counted as they are read
+func TestLinesAreCountedAsTheyAreRead(t *testing.T) {
+	expect(t, strings.Repeat("warp\nweft\n", 100000), "100000 warp\n100000 weft\n")
+}
