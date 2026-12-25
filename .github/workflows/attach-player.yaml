@@ -1,5 +1,5 @@
 # attach-player — a trial for tunnel49/loom#652: can a workflow's own token attach an HTML page with sound to an
-# issue, and does the page play there? It attaches trials/listen-632.html to issue 49 once, when it reaches main.
+# issue, and does the page play there? It attaches trials/listen-632.html to issue 49 when it reaches main.
 name: "Trial · Attach a player to an issue"
 
 on:
@@ -25,7 +25,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash # so that a pipe fails when any part of it does
         run: |
-          jq -n --rawfile body trials/listen-632.html \
-            '{type: "embedded_html", name: "Listen to design 632 (trial)", body: $body}' |
-            gh api "repos/$GITHUB_REPOSITORY/issues/49/artifacts" --input - > answer.json || { cat answer.json; exit 1; }
-          jq -r '"Attached: " + .html_url' answer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          # A name takes letters, numbers, spaces, periods, hyphens and underscores only.
+          attach() {
+            jq -n --rawfile body "trials/$1.html" --arg name "$2" '{type: "embedded_html", name: $name, body: $body}' |
+              gh api "repos/$GITHUB_REPOSITORY/issues/49/artifacts" --input - > answer.json || { cat answer.json; return 1; }
+            jq -r '"Attached: " + .html_url' answer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          # The short page is there in case GitHub refuses the whole one for its size.
+          attach listen-632 "Listen to design 632" || attach listen-632-short "Listen to design 632 - short"
