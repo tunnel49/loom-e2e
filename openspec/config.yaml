@@ -11,6 +11,7 @@ context: |
 rules:
   proposal:
     - Keep the change small - one intent, said in a sentence, shipped and archived by one PR
+    - Link the Task the change works on, by its address on GitHub
   specs:
     - Every requirement has at least one scenario, written as steps a test can check
     - Describe outcomes seen from outside (input, output, exit code), not code structure
