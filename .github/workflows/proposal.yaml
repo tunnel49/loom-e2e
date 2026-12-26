@@ -1,0 +1,35 @@
+# A trial for tunnel49/loom#700: a proposal on a branch of its own is checked against main's current specs.
+name: "Check · Proposal"
+on:
+  pull_request:
+    branches: [proposals-trial]
+permissions:
+  contents: read
+jobs:
+  proposal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENSPEC_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: proposals
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Each changed proposal fits main's specs
+        run: |
+          echo "main is at $(git -C main rev-parse HEAD)"
+          git -C proposals diff --name-only HEAD^1 HEAD -- openspec/changes | cut -d/ -f3 | sort -u | while read -r name; do
+            cp -r "proposals/openspec/changes/$name" main/openspec/changes/
+            (cd main && npx -y @fission-ai/openspec@2.3.0 validate "$name" --strict --no-interactive </dev/null &&
+              npx -y @fission-ai/openspec@2.3.0 archive "$name" -y </dev/null && git diff --stat)
+          done
