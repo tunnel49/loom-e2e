@@ -22,10 +22,5 @@ jobs:
         run: |
           go vet ./...
           go test ./...
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
       - name: OpenSpec specs and changes are valid
-        env:
-          OPENSPEC_TELEMETRY: "0"
-        run: npx -y @fission-ai/openspec@2.3.0 validate --all --strict --no-interactive
+        uses: tunnel49/loom/.github/actions/openspec@openspec-runs-on-deno
