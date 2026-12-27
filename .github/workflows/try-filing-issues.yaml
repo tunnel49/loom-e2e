@@ -1,0 +1,24 @@
+name: "Trial · A job's own token files an issue"
+on:
+  push:
+    branches: [try-filing-issues]
+permissions:
+  issues: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: repos/${{ github.repository }}/issues
+    steps:
+      - run: |
+          file() { gh api -X POST "$R" -f title="$1" -f body="A trial of what a job's own token may do. It can be closed." -f type="$2"; }
+          s=$(file "Trial: a Story" Story); a=$(file "Trial: the first Task" Task); b=$(file "Trial: the second Task" Task)
+          for i in "$s" "$a" "$b"; do jq -c '{number, type: .type.name, by: .user.login}' <<<"$i"; done
+          n() { jq .number <<<"$1"; }; id() { jq .id <<<"$1"; }
+          for i in "$a" "$b"; do gh api -X POST "$R/$(n "$s")/sub_issues" -F sub_issue_id="$(id "$i")" --jq .number; done
+          gh api -X POST "$R/$(n "$b")/dependencies/blocked_by" -F issue_id="$(id "$a")" --jq .number
+          gh api "$R/$(n "$s")/sub_issues" --jq '[.[].number]|"sub-issues \(.)"'
+          gh api "$R/$(n "$b")/dependencies/blocked_by" --jq '[.[].number]|"blocked by \(.)"'
+          for i in "$s" "$a" "$b"; do gh api -X PATCH "$R/$(n "$i")" -f state=closed -f state_reason=not_planned --jq .state; done
