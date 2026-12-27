@@ -1,5 +1,6 @@
-# A trial for tunnel49/loom#700: a proposal is an artifact on its issue, and an approval signs its text.
-name: "Trial · Sign a proposal"
+# A trial for tunnel49/loom#839: an approval is signed under its Task's address and holds a copy of the Task's title, text and
+# design. The build reads that copy, so edits on the issue change nothing for it.
+name: "Trial · Sign a Task's approved copy"
 on:
   push:
     branches: [trial-signed-proposal]
@@ -7,88 +8,64 @@ permissions: {}
 env:
   ISSUE: "70"
   GH_TOKEN: ${{ github.token }}
+  TYPE: https://github.com/tunnel49/loom/task-approval/v1
 jobs:
-  # Pins the text, checks it against main and shows it. What waits for an approval is this text, whatever happens to the artifact.
-  check:
+  sign:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       issues: read
-    outputs:
-      sha256: ${{ steps.pin.outputs.sha256 }}
-      version: ${{ steps.pin.outputs.version }}
-      main: ${{ steps.pin.outputs.main }}
-    steps:
-      - uses: actions/checkout@v6
-        with: {ref: main, persist-credentials: false}
-      - id: pin
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/artifacts/1" > answer.json
-          jq -j .artifact.body answer.json > "$RUNNER_TEMP/proposal.md"
-          sha="$(sha256sum "$RUNNER_TEMP/proposal.md" | cut -d' ' -f1)"
-          version="$(jq -r '.versions[0].version' answer.json)"
-          { echo "sha256=$sha"; echo "version=$version"; echo "main=$(git rev-parse HEAD)"; } | tee -a "$GITHUB_OUTPUT"
-          mkdir -p openspec/changes/trial/specs/tally
-          printf 'schema: spec-driven\n' > openspec/changes/trial/.openspec.yaml
-          printf '## Why\nA trial of a proposal on an issue, long enough to pass.\n\n## What Changes\n- x\n' > openspec/changes/trial/proposal.md
-          printf -- '- [ ] 1.1 x\n' > openspec/changes/trial/tasks.md
-          sed -n '/^## ADDED/,$p' "$RUNNER_TEMP/proposal.md" > openspec/changes/trial/specs/tally/spec.md
-          npx -y @fission-ai/openspec@2.3.0 archive trial -y </dev/null
-          { echo "# Approve this text? Version $version, sha256 \`${sha:0:12}\`"; echo; cat "$RUNNER_TEMP/proposal.md"; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: {name: proposal, path: "${{ runner.temp }}/proposal.md"}
-  sign:
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment: {name: approve-proposal-trial, deployment: false}
-    permissions:
-      actions: read # who approved this run
-      contents: read
-      id-token: write # Sigstore's certificate
+      id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: {name: proposal, path: "."}
-      - id: predicate
-        env: {SHA: "${{ needs.check.outputs.sha256 }}", VERSION: "${{ needs.check.outputs.version }}", MAIN: "${{ needs.check.outputs.main }}"}
+      - id: copies
         run: |
-          echo "$SHA  proposal.md" | sha256sum -c -
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | tee approvals.json
-          by="$(jq -r '[.[]|select(.state=="approved")|.user.login]|join(",")' approvals.json)"
-          # The real workflow stops here without an approval. The trial's environment has no reviewer, so it says so and goes on.
-          [ -n "$by" ] || echo "::notice::Nobody approved this run: the real workflow would refuse to sign"
-          jq -n --arg r "$GITHUB_REPOSITORY" --arg i "$ISSUE" --arg v "$VERSION" --arg m "$MAIN" --arg b "${by:-nobody (trial)}" --rawfile t proposal.md \
-            '{repository:$r,issue:($i|tonumber),version:($v|tonumber),main:$m,approved_by:$b,text:$t}' > predicate.json
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > issue.json
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/artifacts/1" > artifact.json
+          # The first approval is of the design's first version. The second is of the current one, made as long as our longest design.
+          jq -n --slurpfile i issue.json --slurpfile a artifact.json '{title:$i[0].title,text:$i[0].body,design:($a[0].versions[]|select(.version==1)|.body)}' > first.json
+          jq -n --slurpfile i issue.json --slurpfile a artifact.json '{title:$i[0].title,text:$i[0].body,design:($a[0].artifact.body+("- a long line of a design, 50 characters in total.\n"*3200))}' > second.json
+          wc -c first.json second.json
+          printf '%s#%s' "$GITHUB_REPOSITORY" "$ISSUE" > address
+          echo "digest=sha256:$(sha256sum address | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/attest@v4
         with:
-          subject-path: proposal.md
-          predicate-type: https://github.com/tunnel49/loom/proposal-approval/v1
-          predicate-path: predicate.json
-  # What a build does before it starts.
+          subject-name: "tunnel49/loom-e2e#70"
+          subject-digest: ${{ steps.copies.outputs.digest }}
+          predicate-type: ${{ env.TYPE }}
+          predicate-path: first.json
+      - run: sleep 5
+      - uses: actions/attest@v4
+        with:
+          subject-name: "tunnel49/loom-e2e#70"
+          subject-digest: ${{ steps.copies.outputs.digest }}
+          predicate-type: ${{ env.TYPE }}
+          predicate-path: second.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: second, path: second.json}
+  # Knows only the Task's address.
   build:
     needs: sign
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: read
       attestations: read
+      actions: read
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: second, path: expected}
       - run: |
-          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/artifacts/1" > answer.json
-          jq -j .artifact.body answer.json > now.md
-          jq -j '.versions[]|select(.version==1)|.body' answer.json > first.md
           verify() {
             gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/trial-signed-proposal.yaml" \
-              --source-ref refs/heads/trial-signed-proposal \
-              --predicate-type https://github.com/tunnel49/loom/proposal-approval/v1 --format json
+              --source-ref refs/heads/trial-signed-proposal --predicate-type "$TYPE" --format json
           }
-          verify now.md > verified.json && echo "THE APPROVED TEXT: accepted"
-          jq '.[0].verificationResult|{certificate:.signature.certificate,predicate:(.statement.predicate|.text|=(.[0:40]))}' verified.json
-          [ "$(jq -j '.[0].verificationResult.statement.predicate.text' verified.json | sha256sum)" = "$(sha256sum < now.md)" ] && echo "THE TEXT IN THE STATEMENT: the same"
-          if verify first.md; then echo "::error::an unsigned version was accepted"; exit 1; else echo "VERSION 1, NEVER APPROVED: refused"; fi
-          (cat now.md; echo) > edited.md
-          if verify edited.md; then echo "::error::an edited text was accepted"; exit 1; else echo "ONE LINE BREAK MORE: refused"; fi
+          printf '%s#%s' "$GITHUB_REPOSITORY" "$ISSUE" > address
+          verify address > found.json
+          jq '[.[].verificationResult|{times:.verifiedTimestamps,size:(.statement.predicate.design|length)}]' found.json
+          jq 'max_by(.verificationResult.verifiedTimestamps|map(.timestamp)|max)|.verificationResult.statement.predicate' found.json > newest.json
+          if [ "$(jq -S . newest.json | sha256sum)" = "$(jq -S . expected/second.json | sha256sum)" ]; then echo "NEWEST APPROVAL: found by the address, its copy whole"; else echo "::error::not the newest copy"; exit 1; fi
+          printf '%s#71' "$GITHUB_REPOSITORY" > other
+          if verify other; then echo "::error::a Task without approval was accepted"; exit 1; else echo "ANOTHER TASK: no approval"; fi
