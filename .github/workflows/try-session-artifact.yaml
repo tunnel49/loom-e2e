@@ -15,7 +15,7 @@ jobs:
     steps:
       - run: |
           yes '{"type":"trial","text":"warp weft \"quoted\" <b>x</b>"}' | head -c 1000000 > text
-          jq -n --rawfile b text '{name:"implement run 1, part 1 of 1",type:"generic",body:$b}' > body.json
+          jq -n --rawfile b text '{name:"implement run 52083190570 part 1 of 2",type:"generic",body:$b}' > body.json
           gh api -X POST "$ARTIFACTS" --input body.json > made.json
           jq 'del(.body, .body_html)' made.json | head -c 1500
           n=$(jq .number made.json)
