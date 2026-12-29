@@ -1,0 +1,16 @@
+# Throwaway trial: does creating a deployment start a workflow, and what does it get?
+name: "Trial · A deployment starts a workflow"
+on: deployment
+permissions: {}
+jobs:
+  show:
+    if: github.event.deployment.task == 'approve-task'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          PAYLOAD: ${{ toJSON(github.event.deployment.payload) }}
+          WHO: ${{ github.event.sender.login }}
+        run: |
+          echo "event=$GITHUB_EVENT_NAME ref=$GITHUB_REF workflow_ref=$GITHUB_WORKFLOW_REF actor=$GITHUB_ACTOR sender=$WHO"
+          echo "$PAYLOAD"
