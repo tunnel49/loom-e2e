@@ -1,6 +1,7 @@
 name: ci
 on:
   pull_request:
+  merge_group: # the merge queue tests the commit that it is about to merge
   push:
     branches: [main]
 permissions:
