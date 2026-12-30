@@ -2,6 +2,7 @@ name: "Check · PR title"
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  merge_group: # passes in the merge queue, since it had to pass on the pull request first
 permissions:
   pull-requests: read
   issues: read
