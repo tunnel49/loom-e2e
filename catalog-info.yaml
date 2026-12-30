@@ -1,0 +1,16 @@
+# loom-e2e in tunnel49's Backstage software catalogue (tunnel49/loom#175), in Backstage's own
+# descriptor format: https://backstage.io/docs/features/software-catalog/descriptor-format
+# The labels and the tunnel49.net/ annotations are described in tunnel49/loom's catalog-info.yaml.
+#
+# One entity per file in catalog/ (kind-name.yaml), read through this Location, the same way in
+# every repo. Add an entity by adding a file there.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: loom-e2e
+  description: The entities that describe loom-e2e, one per file.
+  labels:
+    tunnel49.net/unsigned-tasks: allowed
+spec:
+  targets:
+    - ./catalog/*.yaml

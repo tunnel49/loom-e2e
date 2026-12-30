@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: loom-e2e
+  title: Loom end-to-end tests
+  description: A small throwaway repository in which Loom's agents are tested.
+  labels:
+    tunnel49.net/integrity-tier: sandbox
+    tunnel49.net/data-class: public
+  annotations:
+    github.com/project-slug: tunnel49/loom-e2e
+    backstage.io/source-location: url:https://github.com/tunnel49/loom-e2e/tree/main/
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:maintainers
