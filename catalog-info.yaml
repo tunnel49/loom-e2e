@@ -10,6 +10,7 @@ metadata:
   name: loom-e2e
   description: The entities that describe loom-e2e, one per file.
   labels:
+    tunnel49.net/factory-review: allowed
     tunnel49.net/unsigned-tasks: allowed
 spec:
   targets:
